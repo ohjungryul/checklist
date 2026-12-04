@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 할 일</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#f3f2fb;--card:rgba(255,255,255,.72);--solid:#fff;--text:#1d1b2e;--sub:#76728f;--line:rgba(40,30,90,.09);--a:#7c5cff;--b:#ff6fb5;--shadow:0 12px 34px rgba(70,50,150,.10);color-scheme:light}
+:root[data-theme=dark]{--bg:#0f0e17;--card:rgba(32,30,48,.72);--solid:#201e30;--text:#f1effc;--sub:#9c98b8;--line:rgba(255,255,255,.09);--shadow:0 14px 40px rgba(0,0,0,.45);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:40px 18px 80px;transition:background .4s,color .4s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.blob{position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.28;z-index:-1;pointer-events:none;animation:float 16s ease-in-out infinite alternate}
+.blob.one{background:var(--a);top:-18vmax;left:-12vmax}
+.blob.two{background:var(--b);bottom:-22vmax;right:-14vmax;animation-delay:-7s}
+@keyframes float{to{transform:translate(9vmax,6vmax) scale(1.15)}}
+main{max-width:620px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.date{color:var(--sub);font-size:14px;margin-bottom:4px}
+h1{font-size:32px;letter-spacing:-.03em}
+.tools{display:flex;gap:8px}
+.icon{width:42px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:18px;transition:transform .2s}
+.icon:hover{transform:translateY(-3px) rotate(-6deg)}
+.glass{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(18px);border-radius:24px}
+.progress{display:flex;align-items:center;gap:20px;padding:20px 24px;margin-bottom:16px}
+.ring{position:relative;width:86px;height:86px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .track{stroke:var(--line)}
+.ring .bar{stroke:url(#g);stroke-linecap:round;stroke-dasharray:238.76;stroke-dashoffset:238.76;transition:stroke-dashoffset .7s cubic-bezier(.3,1.3,.5,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px}
+.progress h2{font-size:18px;margin-bottom:4px}
+.progress p{color:var(--sub);font-size:14px}
+form{padding:12px;margin-bottom:16px}
+.row{display:flex;gap:8px}
+#text{flex:1;min-width:0;background:transparent;border:0;padding:10px 12px;font-size:16px;outline:0}
+form:focus-within{border-color:var(--a)}
+.add{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-radius:15px;padding:0 22px;font-weight:700;transition:transform .15s,filter .2s}
+.add:hover{filter:brightness(1.1)}.add:active{transform:scale(.93)}
+.pri{display:flex;gap:6px;padding:8px 6px 0;align-items:center;font-size:13px;color:var(--sub)}
+.pri input{position:absolute;opacity:0}
+.pri span{display:block;padding:4px 12px;border-radius:99px;border:1px solid var(--line);cursor:pointer;transition:.2s}
+.pri input:checked+span{background:var(--c);border-color:var(--c);color:#fff}
+.pri input:focus-visible+span{outline:2px solid var(--a);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.tab{padding:7px 15px;border-radius:99px;font-size:14px;color:var(--sub);transition:.25s}
+.tab.on{background:var(--text);color:var(--bg);font-weight:600}
+.clear{margin-left:auto;font-size:13px;color:var(--sub)}
+.clear:hover{color:#ff5470}
+ul{list-style:none}
+li{display:flex;align-items:center;gap:13px;padding:15px 16px;margin-bottom:10px;border-radius:18px;transition:transform .2s,opacity .3s;cursor:grab}
+li:hover{transform:translateY(-2px)}
+li.enter{animation:enter .45s cubic-bezier(.2,1.4,.4,1) backwards}
+li.leave{animation:leave .3s ease forwards}
+li.drag{opacity:.35}
+@keyframes enter{from{opacity:0;transform:translateY(-14px) scale(.94)}}
+@keyframes leave{to{opacity:0;transform:translateX(70px) scale(.92)}}
+.check{width:27px;height:27px;flex:none;border-radius:50%;border:2.5px solid var(--c);display:grid;place-items:center;transition:.25s}
+.check svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .08s}
+li.done .check{background:var(--c);animation:pop .4s}
+li.done .check svg{stroke-dashoffset:0}
+@keyframes pop{40%{transform:scale(1.35)}}
+.label{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.label span{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0 1.5px;transition:background-size .35s,color .35s}
+li.done .label span{background-size:100% 1.5px;color:var(--sub)}
+.edit{flex:1;min-width:0;background:transparent;border:0;border-bottom:2px solid var(--a);outline:0}
+.act{color:var(--sub);width:30px;height:30px;border-radius:9px;flex:none;opacity:.55;transition:.2s}
+.act:hover{opacity:1;background:var(--line)}
+.empty{text-align:center;padding:50px 0;color:var(--sub)}
+.empty div{font-size:46px;margin-bottom:10px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px) rotate(5deg)}}
+.hint{text-align:center;color:var(--sub);font-size:12px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120px);visibility:hidden;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:15px;display:flex;gap:16px;white-space:nowrap;font-size:14px;transition:.35s cubic-bezier(.3,1.3,.5,1)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast button{color:var(--b);font-weight:700}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media(max-width:480px){body{padding-top:24px}h1{font-size:26px}.add{padding:0 15px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="blob one"></div><div class="blob two"></div>
+<main>
+  <header>
+    <div><p class="date" id="date"></p><h1>오늘 할 일 ✨</h1></div>
+    <div class="tools">
+      <button class="icon" id="sound" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기"></button>
+      <button class="icon" id="theme" title="밝게/어둡게" aria-label="밝게/어둡게"></button>
+    </div>
+  </header>
+
+  <section class="progress glass">
+    <div class="ring">
+      <svg width="86" height="86" viewBox="0 0 86 86">
+        <defs><linearGradient id="g"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#ff6fb5"/></linearGradient></defs>
+        <circle class="track" cx="43" cy="43" r="38"/><circle class="bar" id="bar" cx="43" cy="43" r="38"/>
+      </svg>
+      <b id="pct">0%</b>
+    </div>
+    <div><h2 id="cheer"></h2><p id="count"></p></div>
+  </section>
+
+  <form class="glass" id="form">
+    <div class="row">
+      <input id="text" placeholder="무엇을 해야 하나요?" autocomplete="off" maxlength="200" aria-label="새 할 일">
+      <button class="add">추가</button>
+    </div>
+    <div class="pri">중요도
+      <label style="--c:#ff5470"><input type="radio" name="p" value="high"><span>높음</span></label>
+      <label style="--c:#7c5cff"><input type="radio" name="p" value="mid" checked><span>보통</span></label>
+      <label style="--c:#23b98a"><input type="radio" name="p" value="low"><span>낮음</span></label>
+    </div>
+  </form>
+
+  <nav class="tabs">
+    <button class="tab on" data-f="all">전체</button>
+    <button class="tab" data-f="todo">할 일</button>
+    <button class="tab" data-f="done">완료</button>
+    <button class="clear" id="clear">완료 항목 지우기</button>
+  </nav>
+
+  <ul id="list"></ul>
+  <p class="hint">두 번 클릭하면 수정 · 끌어서 순서 변경 · Supabase에 자동 저장</p>
+</main>
+<div class="toast" id="toast" role="status"><span id="msg"></span><button id="undo">되돌리기</button></div>
+<canvas id="fx"></canvas>
+
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = {high:'#ff5470', mid:'#7c5cff', low:'#23b98a'};
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (k === 'todos') queueSync(); };
+
+/* ---------- Supabase 동기화 ---------- */
+const SB_URL = 'https://ktrdglqacspgvcxggycd.supabase.co', SB_KEY = 'sb_publishable_Ute3QRlt1i3pp951Aqt4Mg_1EJjmDWB';
+const sbHead = {apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'};
+let syncTimer, syncing = false, syncAgain = false;
+function queueSync() { clearTimeout(syncTimer); syncTimer = setTimeout(push, 400); }
+async function push() {
+  if (syncing) { syncAgain = true; return; }
+  syncing = true;
+  try {
+    const rows = todos.map((t, i) => ({id: t.id, text: t.text, p: t.p || 'mid', done: !!t.done, position: i}));
+    if (rows.length) {
+      const r = await fetch(SB_URL + '/rest/v1/todos?on_conflict=id', {method: 'POST', headers: {...sbHead, Prefer: 'resolution=merge-duplicates,return=minimal'}, body: JSON.stringify(rows)});
+      if (!r.ok) throw new Error(await r.text());
+    }
+    const ids = todos.map(t => '"' + t.id + '"').join(',');
+    const q = rows.length ? 'id=not.in.(' + encodeURIComponent(ids) + ')' : 'id=neq.__none__';
+    const d = await fetch(SB_URL + '/rest/v1/todos?' + q, {method: 'DELETE', headers: sbHead});
+    if (!d.ok) throw new Error(await d.text());
+  } catch (e) { console.warn('Supabase 저장 실패', e); }
+  syncing = false;
+  if (syncAgain) { syncAgain = false; push(); }
+}
+async function pull() {
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/todos?select=id,text,p,done,position&order=position.asc', {headers: sbHead});
+    if (!r.ok) throw new Error(await r.text());
+    const rows = await r.json();
+    if (!rows.length) { if (todos.length) push(); return; } // 서버가 비어 있으면 이 브라우저 데이터를 올림
+    todos = rows.map(({id, text, p, done}) => ({id, text, p, done}));
+    localStorage.setItem('todos', JSON.stringify(todos));
+    render();
+  } catch (e) { console.warn('Supabase 불러오기 실패', e); }
+}
+
+let todos = load('todos', []);
+let filter = 'all';
+let soundOn = load('sound', true);
+let backup = null, toastTimer, dragId = null;
+
+/* ---------- 효과음 (파일 없이 Web Audio로 생성) ---------- */
+let ac;
+function tone(freq, start = 0, dur = .12, type = 'sine', vol = .12, to = freq) {
+  if (!soundOn) return;
+  ac ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + start;
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(.001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .01);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(ac.destination);
+  o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  add:    () => tone(420, 0, .13, 'sine', .14, 840),
+  check:  () => { tone(660, 0, .1, 'triangle'); tone(990, .08, .18, 'triangle'); },
+  uncheck:() => tone(440, 0, .12, 'triangle', .1, 300),
+  remove: () => tone(300, 0, .18, 'sawtooth', .05, 90),
+  click:  () => tone(900, 0, .045, 'sine', .07),
+  win:    () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .11, .3, 'triangle'))
+};
+
+/* ---------- 폭죽 ---------- */
+const cv = $('fx'), cx = cv.getContext('2d');
+let bits = [], running = false;
+function burst(x, y, n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const pal = ['#7c5cff','#ff6fb5','#ffc857','#23b98a','#4cc9f0'];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * (n > 50 ? 11 : 4);
+    bits.push({x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s - (n > 50 ? 5 : 1), life: 1, c: pal[i % 5], r: 3 + Math.random()*4});
+  }
+  if (!running) { running = true; tick(); }
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  bits = bits.filter(b => (b.life -= .016) > 0);
+  for (const b of bits) {
+    b.vy += .22; b.vx *= .98; b.x += b.vx; b.y += b.vy;
+    cx.globalAlpha = b.life; cx.fillStyle = b.c;
+    cx.fillRect(b.x, b.y, b.r, b.r * 1.6);
+  }
+  if (bits.length) requestAnimationFrame(tick); else running = false;
+}
+
+/* ---------- 화면 ---------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function render(newId) {
+  const list = $('list');
+  list.replaceChildren();
+  const shown = todos.filter(t => filter === 'all' || (filter === 'done') === t.done);
+  for (const t of shown) {
+    const li = el('li', 'glass' + (t.done ? ' done' : '') + (t.id === newId ? ' enter' : ''));
+    li.dataset.id = t.id; li.draggable = true;
+    li.style.setProperty('--c', COLORS[t.p] || COLORS.mid);
+    const check = el('button', 'check');
+    check.setAttribute('role', 'checkbox');
+    check.setAttribute('aria-checked', t.done);
+    check.setAttribute('aria-label', t.text);
+    check.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
+    const label = el('div', 'label'); label.append(el('span', '', t.text));
+    const edit = el('button', 'act', '✎'); edit.dataset.act = 'edit'; edit.setAttribute('aria-label', '수정');
+    const del = el('button', 'act', '✕'); del.dataset.act = 'del'; del.setAttribute('aria-label', '삭제');
+    li.append(check, label, edit, del);
+    list.append(li);
+  }
+  if (!shown.length) {
+    const box = el('li', 'empty'); box.style.display = 'block';
+    box.append(el('div', '', filter === 'done' ? '🌱' : '🎈'),
+               el('p', '', filter === 'done' ? '아직 완료한 일이 없어요' : '할 일이 없어요. 하나 추가해 볼까요?'));
+    list.append(box);
+  }
+  const done = todos.filter(t => t.done).length, total = todos.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $('pct').textContent = pct + '%';
+  $('bar').style.strokeDashoffset = 238.76 * (1 - pct / 100);
+  $('bar').style.opacity = pct ? 1 : 0;
+  $('count').textContent = total ? `${total}개 중 ${done}개 완료` : '첫 번째 할 일을 적어 보세요';
+  $('cheer').textContent = !total ? '새로운 하루예요' : pct === 100 ? '모두 끝냈어요! 🎉' : pct >= 50 ? '절반 넘었어요, 조금만 더!' : '차근차근 시작해요';
+}
+const save = newId => { store('todos', todos); render(newId); };
+
+/* ---------- 동작 ---------- */
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('text').value.trim();
+  if (!text) return;
+  const t = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, p: new FormData(e.target).get('p'), done: false};
+  todos.unshift(t);
+  $('text').value = '';
+  if (filter === 'done') setFilter('all');
+  sfx.add(); save(t.id);
+});
+
+$('list').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const li = btn.closest('li'), t = todos.find(x => x.id === li.dataset.id);
+  if (!t) return;
+  if (btn.classList.contains('check')) {
+    t.done = !t.done;
+    const r = btn.getBoundingClientRect();
+    store('todos', todos);
+    if (t.done) {
+      if (todos.every(x => x.done)) { sfx.win(); burst(innerWidth / 2, innerHeight / 3, 180); }
+      else { sfx.check(); burst(r.x + r.width / 2, r.y + r.height / 2, 22); }
+    } else sfx.uncheck();
+    // 목록을 다시 그리지 않고 상태만 바꿔야 애니메이션이 보임
+    li.classList.toggle('done', t.done);
+    btn.setAttribute('aria-checked', t.done);
+    if (filter === 'all') { const list = [...$('list').children]; render(); $('list').replaceChildren(...list); }
+    else setTimeout(render, 450);
+  } else if (btn.dataset.act === 'del') {
+    snapshot('삭제했어요');
+    todos = todos.filter(x => x.id !== t.id);
+    store('todos', todos); sfx.remove();
+    li.classList.add('leave');
+    setTimeout(render, 300);
+  } else startEdit(li, t);
+});
+
+$('list').addEventListener('dblclick', e => {
+  const label = e.target.closest('.label'); if (!label) return;
+  const li = label.closest('li');
+  startEdit(li, todos.find(x => x.id === li.dataset.id));
+});
+
+function startEdit(li, t) {
+  const label = li.querySelector('.label'); if (!label) return;
+  const input = el('input', 'edit'); input.value = t.text; input.maxLength = 200;
+  label.replaceWith(input); li.draggable = false; input.focus();
+  let closed = false;
+  const finish = ok => {
+    if (closed) return; closed = true;
+    if (ok && input.value.trim()) { t.text = input.value.trim(); sfx.click(); }
+    save();
+  };
+  input.onkeydown = e => {
+    if (e.isComposing) return; // 한글 조합 중 Enter 무시
+    if (e.key === 'Enter') finish(true);
+    if (e.key === 'Escape') finish(false);
+  };
+  input.onblur = () => finish(true);
+}
+
+function snapshot(message) {
+  backup = JSON.stringify(todos);
+  $('msg').textContent = message;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 5000);
+}
+$('undo').onclick = () => {
+  if (!backup) return;
+  // 삭제한 항목만 원래 자리에 복구 (그 뒤에 추가·수정한 내용은 유지)
+  JSON.parse(backup).forEach((t, i) => { if (!todos.some(x => x.id === t.id)) todos.splice(i, 0, t); });
+  backup = null; $('toast').classList.remove('show'); sfx.add(); save();
+};
+$('clear').onclick = () => {
+  const n = todos.filter(t => t.done).length;
+  if (!n) return;
+  snapshot(`${n}개를 지웠어요`);
+  todos = todos.filter(t => !t.done); sfx.remove(); save();
+};
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+  render();
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { sfx.click(); setFilter(b.dataset.f); });
+
+/* ---------- 끌어서 순서 변경 ---------- */
+const list = $('list');
+list.addEventListener('dragstart', e => {
+  const li = e.target.closest('li[data-id]'); if (!li) return;
+  dragId = li.dataset.id; e.dataTransfer.setData('text/plain', dragId); li.classList.add('drag');
+});
+list.addEventListener('dragover', e => { if (dragId) e.preventDefault(); });
+list.addEventListener('drop', e => {
+  e.preventDefault();
+  const over = e.target.closest('li[data-id]');
+  if (!dragId || !over || over.dataset.id === dragId) return;
+  const from = todos.findIndex(t => t.id === dragId), to = todos.findIndex(t => t.id === over.dataset.id);
+  todos.splice(to, 0, ...todos.splice(from, 1));
+  sfx.click(); save();
+});
+list.addEventListener('dragend', () => { dragId = null; render(); });
+
+/* ---------- 설정 ---------- */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('theme').textContent = t === 'dark' ? '☀️' : '🌙';
+}
+setTheme(load('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(t); store('theme', t); sfx.click();
+};
+const showSound = () => $('sound').textContent = soundOn ? '🔊' : '🔇';
+$('sound').onclick = () => { soundOn = !soundOn; store('sound', soundOn); showSound(); sfx.click(); };
+showSound();
+$('date').textContent = new Date().toLocaleDateString('ko-KR', {month: 'long', day: 'numeric', weekday: 'long'});
+render();
+pull();
+todos.forEach((t, i) => {
+  const li = list.querySelector(`[data-id="${t.id}"]`);
+  if (li) { li.style.animationDelay = i * 50 + 'ms'; li.classList.add('enter'); }
+});
+</script>
+</body>
+</html>
